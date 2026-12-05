@@ -1,55 +1,81 @@
 package org.example;
 
-import java.math.BigDecimal;
-import java.util.Scanner;
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+import java.util.Scanner;
+
 public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
 
-        Account referenceAccount = new Account("12345", "999", new BigDecimal("10000.00"), BankType.AUM);
+        System.out.println(" {СИМУЛЯТОР БОЯ} ");
+        System.out.println();
 
-        System.out.print("Добро пожаловать! ");
-        System.out.print("Введите номер карты: \n");
+        try {
+            Hero fighter1 = createHero(scanner, 1);
+            Hero fighter2 = createHero(scanner, 2);
 
-        String inputCardNum = scanner.next();
+            System.out.println("\n Персонажи успешно созданы!");
 
-        if (!inputCardNum.equals(referenceAccount.getCardNum())) {
-            System.out.print("Ошибка доступа: неверный номер карты.");
-            return;
+            Arena arena = new Arena(fighter1, fighter2);
+            arena.startTournament();
+        } catch (Exception e) {
+            System.err.println("Произошла ошибка: " + e.getMessage());
+        } finally {
+            scanner.close();
         }
-        System.out.print("Введите ПИН-Код: \n");
-        String inputPinCode = scanner.next();
+    }
 
-        if (!inputPinCode.equals(referenceAccount.getPINCode())) {
-            System.out.print("Ошибка доступа: неверный ПИН-Код.");
-            return;
+    private static Hero createHero(Scanner scanner, int number) {
+        System.out.println("{   Создание бойца #" + number + "}" );
+
+        System.out.println("\nВыберите тип персонажа:");
+        System.out.println("  1 — Воин (Warrior)");
+        System.out.println("  2 — Маг (Mage)");
+        int type = readInt(scanner, "Ваш выбор (1 или 2): ", 1, 2);
+
+        String name = readString(scanner, "Введите имя: ");
+        int maxHealth = readInt(scanner, "Введите максимальное здоровье (HP): ", 1, 10000);
+        int baseAttack = readInt(scanner, "Введите базовую атаку: ", 1, 1000);
+
+        Hero hero;
+        if (type == 1) {
+            int armor = readInt(scanner, "Введите показатель брони: ", 1, 1000);
+            hero = new Warrior(name, maxHealth, baseAttack, armor);
+            System.out.println("Воин " + name + " создан!");
+        } else {
+            int maxMana = readInt(scanner, "Введите максимальный запас маны: ", 1, 1000);
+            hero = new Mage(name, maxHealth, baseAttack, maxMana);
+            System.out.println("Маг " + name + " создан!");
         }
 
-        System.out.print("Авторизация прошла успешно. Добро пожаловать!");
+        return hero;
+    }
 
-        CashMachine cashMachine = new CashMachine();
-        BigDecimal currentBalance = referenceAccount.getbalance();
-        BankType currentBankType = referenceAccount.getBankType();
-
-        System.out.println("Введите тип операции\n 1: Внесение наличных\n 2: Снятие наличных");
-        int operationType = scanner.nextInt();
-
-        if (operationType == 1) {
-            System.out.print("Введите сумму для внесения: ");
-            BigDecimal depositAmount = scanner.nextBigDecimal();
-
-            currentBalance = cashMachine.deposit(currentBalance, depositAmount);
-            System.out.print("Успешно. Обновлённый баланс: " + currentBalance + " руб.");
+    private static String readString(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String value = scanner.nextLine().trim();
+            if (!value.isEmpty()) {
+                return value;
+            }
+            System.out.println("Значение не может быть пустым. Попробуйте снова.");
         }
-        else {
-            if (operationType == 2) {
-                System.out.print("Введите сумму для снятия: ");
-                BigDecimal withdrawAmount = scanner.nextBigDecimal();
+    }
 
-                currentBalance = cashMachine.withdraw(currentBalance, withdrawAmount, currentBankType);
-                System.out.print("Обновлённый баланс: " + currentBalance + " руб.");
+    private static int readInt(Scanner scanner, String prompt, int min, int max) {
+        while (true) {
+            System.out.print(prompt);
+            String line = scanner.nextLine().trim();
+            try {
+                int value = Integer.parseInt(line);
+                if (value >= min && value <= max) {
+                    return value;
+                }
+                System.out.println("Значение должно быть в диапазоне ["
+                        + min + "; " + max + "]");
+            } catch (NumberFormatException e) {
+                System.out.println("Пожалуйста, введите целое число.");
             }
         }
     }
