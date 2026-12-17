@@ -28,7 +28,7 @@ public class CustomArrayList<E> implements CustomList<E> {
      * Создаёт список с заданной начальной ёмкостью.
      *
      * @param initialCapacity начальная ёмкость
-     * @throws IllegalArgumentException если initialCapacity < 0
+     * @throws IllegalArgumentException если initialCapacity &lt; 0
      */
     public CustomArrayList(int initialCapacity) {
         if (initialCapacity < 0) {

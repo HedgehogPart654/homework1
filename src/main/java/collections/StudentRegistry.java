@@ -45,7 +45,7 @@ public class StudentRegistry {
      * @param students навигационная карта с убывающей сортировкой
      * @param n        количество студентов
      * @return список студентов в порядке убывания ID
-     * @throws IllegalArgumentException если n < 0
+     * @throws IllegalArgumentException если n &lt; 0
      */
     public static List<Student> getTopNStudentsById(
             NavigableMap<Integer, Student> students,
